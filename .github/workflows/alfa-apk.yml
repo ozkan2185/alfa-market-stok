@@ -19,7 +19,9 @@ jobs:
           java-version: '17'
 
       - name: Android SDK kur
-        uses: android-actions/setup-android@v3
+  uses: android-actions/setup-android@v3
+  with:
+    accept-android-sdk-licenses: false
 
       - name: SDK lisansları ve paketleri
         run: |
