@@ -18,11 +18,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-            - name: Android SDK kur
-        run: |
-          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
-          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
 
       - name: SDK lisansları ve paketleri
         run: |
