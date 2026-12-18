@@ -1,0 +1,12 @@
+
+name: Alfa Market APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kontrol
+        run: echo "Alfa Market workflow calisiyor"
