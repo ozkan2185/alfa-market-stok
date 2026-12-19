@@ -86,6 +86,11 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;fo
 </div>
 </section>
 </main>
+<script>
+window.onerror = function(message, source, line, column) {
+ alert("Program hatası: " + message + " Satır: " + line);
+};
+</script>
 <script src="app.js"></script>
 </body>
 </html>
