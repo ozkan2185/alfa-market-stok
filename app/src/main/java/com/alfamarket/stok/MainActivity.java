@@ -1,4 +1,3 @@
-
 package com.alfamarket.stok;
 
 import android.app.Activity;
