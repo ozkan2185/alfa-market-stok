@@ -1,1 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b67">
+<title>Alfa Market Stok</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--blue:#123b67;--orange:#f28c18;--bg:#f3f5f8;--card:#fff;--ink:#172334;--muted:#687789;--line:#dce3eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--blue);color:#fff;padding:18px 16px 16px;position:sticky;top:0;z-index:3}
+header b{color:#ffad36}header small{display:block;opacity:.85;margin-top:4px}
+main{max-width:720px;margin:auto;padding:14px 12px 40px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+button,.tab{border:0;border-radius:12px;padding:12px 10px;font-weight:650;font-size:14px;background:var(--blue);color:#fff}
+button.secondary{background:#e7edf4;color:var(--blue)}button.orange{background:var(--orange);color:#241500}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #1020300a}
+h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:10px 0 5px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1;min-width:110px}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}
+.product{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.product:last-child{border-bottom:0}.product strong{display:block}.product small{color:var(--muted)}
+.stock{font-weight:750;white-space:nowrap}.low{color:#b42318}
+#video{width:100%;border-radius:12px;background:#111;max-height:330px;object-fit:cover}
+.notice{background:#fff7e8;border:1px solid #f6d69b;padding:10px;border-radius:10px;font-size:13px;color:#68420b}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#edf3f9;border-radius:12px;padding:12px}.stat b{font-size:22px;display:block;color:var(--blue)}
+</style>
+</head>
+<body>
+<header><div><b>ALFA</b> MARKET</div><strong>STOK TAKİP</strong><small>Çevrimdışı ürün ve stok yönetimi</small></header>
+<main>
+<nav>
+<button id="tabProducts">Ürünler</button>
+<button id="tabAdd" class="secondary">Ürün Ekle</button>
+<button id="tabBackup" class="secondary">Yedekleme</button>
+</nav>
 
+<section id="productsView">
+<div class="panel">
+<div class="stat"><div><b id="productCount">0</b><span class="muted">Ürün çeşidi</span></div><div><b id="lowCount">0</b><span class="muted">Azalan stok</span></div></div>
+<label>Ürün veya barkod ara</label><input id="search" placeholder="Ürün adı / barkod">
+</div>
+<div class="panel"><h2>Ürün listesi</h2><div id="productList" class="muted">Henüz ürün eklenmedi.</div></div>
+</section>
+
+<section id="addView" class="hidden">
+<div class="panel">
+<h2 id="formTitle">Yeni ürün ekle</h2>
+<input id="editId" type="hidden">
+<label>Ürün adı</label><input id="name" placeholder="Örn. Sırma sade soda 6'lı">
+<label>Barkod</label><div class="grid2"><input id="barcode" placeholder="Barkod numarası"><button id="scanOpen" type="button" class="secondary">Kamerayla okut</button></div>
+<div class="grid2">
+<div><label>Alış fiyatı (TL)</label><input id="buy" type="number" min="0" step="0.01" placeholder="0"></div>
+<div><label>Satış fiyatı (TL)</label><input id="sell" type="number" min="0" step="0.01" placeholder="0"></div>
+</div>
+<div class="grid2">
+<div><label>Mevcut stok</label><input id="qty" type="number" min="0" step="1" placeholder="0"></div>
+<div><label>Minimum stok uyarısı</label><input id="min" type="number" min="0" step="1" placeholder="5" value="5"></div>
+</div>
+<div class="actions"><button id="saveProduct" class="orange">Ürünü kaydet</button><button id="cancelEdit" class="secondary">Temizle</button></div>
+<p class="muted">Aynı barkodla ikinci ürün kaydedilemez.</p>
+</div>
+</section>
+
+<section id="backupView" class="hidden">
+<div class="panel">
+<h2>Yedekleme ve telefon değiştirme</h2>
+<p class="muted">Ürünlerinizi dosyaya kaydedin. Bu dosyayı diğer Android telefona gönderip orada içe aktarabilirsiniz.</p>
+<div class="actions"><button id="exportBtn" class="orange">Yedeği indir</button><button id="importBtn" class="secondary">Yedek yükle</button></div>
+<input id="fileInput" type="file" accept=".json,application/json" class="hidden">
+<p id="backupStatus" class="muted"></p>
+<div class="notice">Dikkat: Yedek yükleme, bu telefondaki mevcut ürün listesinin yerine yedekteki listeyi koyar. Önce mevcut telefonun yedeğini alın.</div>
+</div>
+</section>
+
+<section id="scanView" class="hidden">
+<div class="panel">
+<h2>Barkod okut</h2>
+<video id="video" playsinline muted></video>
+<p id="scanStatus" class="muted">Kamera açılıyor...</p>
+<div class="actions"><button id="scanStop" class="secondary">Kamerayı kapat</button></div>
+<p class="muted">Kamera izni ve desteklenen tarayıcı gerekir. Okutma çalışmazsa barkodu ürün formuna elle yazabilirsiniz.</p>
+</div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
