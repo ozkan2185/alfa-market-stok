@@ -67,11 +67,19 @@ $("tabProducts").onclick=()=>show("productsView");
 $("tabAdd").onclick=()=>{clearForm();show("addView")};
 $("tabBackup").onclick=()=>show("backupView");
 $("exportBtn").onclick=()=>{
- const data={app:"Alfa Market Stok",version:1,createdAt:new Date().toISOString(),products};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="alfa-market-yedek-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
- $("backupStatus").textContent="Yedek dosyası indirildi. Dosyayı diğer telefona gönderin.";
+ const data={
+  app:"Alfa Market Stok",
+  version:1,
+  createdAt:new Date().toISOString(),
+  products
+ };
+ const name="alfa-market-yedek-"+new Date().toISOString().slice(0,10)+".json";
+ if(window.Android && window.Android.saveFile){
+  window.Android.saveFile(JSON.stringify(data,null,2),name);
+  $("backupStatus").textContent="Yedek kaydediliyor...";
+ }else{
+  alert("Android dosya kaydetme desteği bulunamadı.");
+ }
 };
 $("importBtn").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=async e=>{
