@@ -20,7 +20,9 @@ jobs:
       - name: Android SDK paketlerini hazırla
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-35,build-tools;35.0.0'
+         packages: |
+  platforms;android-35
+  build-tools;35.0.0 
 
       - name: Gradle kur
         uses: gradle/actions/setup-gradle@v4
