@@ -1,5 +1,3 @@
-alert("JAVASCRIPT DOSYASI AÇILDI");
-alert("APP JS BAŞLADI");
 console.log("Alfa Market JavaScript başladı");
 const KEY="alfa_market_products_v1";
 let products=load(), stream=null, detector=null, scanFrame=null;
