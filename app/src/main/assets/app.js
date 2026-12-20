@@ -152,6 +152,7 @@ async function startScan(){
 
    try {
     const codes=await detector.detect($("video"));
+$("scanStatus").textContent="Kamera çalışıyor. Algılanan barkod sayısı: "+codes.length;
 
     if(codes.length){
      const code=codes[0].rawValue;
