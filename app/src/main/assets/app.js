@@ -102,16 +102,88 @@ $("fileInput").onchange=async e=>{
  e.target.value="";
 };
 $("scanOpen").onclick=startScan;$("scanStop").onclick=()=>{stopScan();show("addView")};
+function validEAN(code) {
+ if (!/^\d+$/.test(code)) return false;
+ if (code.length !== 8 && code.length !== 13) return false;
+
+ let sum = 0;
+ for (let i = code.length - 2; i >= 0; i--) {
+  const digit = Number(code[i]);
+  const position = code.length - 2 - i;
+  sum += digit * (position % 2 === 0 ? 3 : 1);
+ }
+ return (10 - sum % 10) % 10 === Number(code[code.length - 1]);
+}
+
 async function startScan(){
- show("scanView");$("scanStatus").textContent="Kamera hazırlanıyor...";
- if(!("BarcodeDetector" in window)){ $("scanStatus").textContent="Bu tarayıcıda yerleşik barkod okuyucu desteklenmiyor. Barkodu elle girebilirsiniz.";return}
- try{
-  detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"]});
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
-  $("video").srcObject=stream;await $("video").play();$("scanStatus").textContent="Barkodu kameraya gösterin.";
-  const tick=async()=>{if(!stream)return;try{const codes=await detector.detect($("video"));if(codes.length){$("barcode").value=codes[0].rawValue;stopScan();show("addView");return}}catch(e){}scanFrame=requestAnimationFrame(tick)};
+ show("scanView");
+ $("scanStatus").textContent="Kamera hazırlanıyor...";
+
+ if (!("BarcodeDetector" in window)) {
+  $("scanStatus").textContent="Barkod okuyucu desteklenmiyor.";
+  return;
+ }
+
+ try {
+  detector = new BarcodeDetector({
+   formats:["ean_13","ean_8"]
+  });
+
+  stream = await navigator.mediaDevices.getUserMedia({
+   video:{
+    facingMode:"environment",
+    width:{ideal:1920},
+    height:{ideal:1080}
+   },
+   audio:false
+  });
+
+  $("video").srcObject=stream;
+  await $("video").play();
+
+  $("scanStatus").textContent="Barkodu kameraya sabit tutun.";
+
+  let lastCode="";
+  let sameCount=0;
+
+  const tick=async()=>{
+   if(!stream)return;
+
+   try {
+    const codes=await detector.detect($("video"));
+
+    if(codes.length){
+     const code=codes[0].rawValue;
+
+     if(validEAN(code)){
+      if(code===lastCode){
+       sameCount++;
+      }else{
+       lastCode=code;
+       sameCount=1;
+      }
+
+      if(sameCount>=3){
+       $("barcode").value=code;
+       stopScan();
+       show("addView");
+       return;
+      }
+     }else{
+      lastCode="";
+      sameCount=0;
+     }
+    }
+   }catch(e){}
+
+   scanFrame=requestAnimationFrame(tick);
+  };
+
   tick();
- }catch(e){$("scanStatus").textContent="Kamera açılamadı. Tarayıcı kamera iznini kontrol edin."}
+
+ }catch(e){
+  $("scanStatus").textContent="Kamera açılamadı.";
+ }
 }
 function stopScan(){if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if($("video"))$("video").srcObject=null}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
