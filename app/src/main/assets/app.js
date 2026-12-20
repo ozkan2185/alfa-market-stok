@@ -174,7 +174,9 @@ async function startScan(){
       sameCount=0;
      }
     }
-   }catch(e){}
+   }catch(e){
+ $("scanStatus").textContent="Okuma hatası: "+e.message;
+}
 
    scanFrame=requestAnimationFrame(tick);
   };
