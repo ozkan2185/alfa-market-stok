@@ -155,7 +155,7 @@ async function startScan(){
     if(codes.length){
      const code=codes[0].rawValue;
 
-     if(validEAN(code)){
+     if(code){
       if(code===lastCode){
        sameCount++;
       }else{
