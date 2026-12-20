@@ -1,3 +1,4 @@
+alert("APP JS ÇALIŞTI");
 const KEY="alfa_market_products_v1";
 let products=load(), stream=null, detector=null, scanFrame=null;
 const $=id=>document.getElementById(id);
