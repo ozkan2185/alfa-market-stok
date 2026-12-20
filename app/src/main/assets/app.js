@@ -126,8 +126,8 @@ async function startScan(){
 
  try {
   detector = new BarcodeDetector({
-   formats:["ean_13","ean_8"]
-  });
+   formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39"]
+});
 
   stream = await navigator.mediaDevices.getUserMedia({
    video:{
