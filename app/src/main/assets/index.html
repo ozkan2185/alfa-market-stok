@@ -75,10 +75,6 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;fo
 <div class="notice">Dikkat: Yedek yükleme, bu telefondaki mevcut ürün listesinin yerine yedekteki listeyi koyar. Önce mevcut telefonun yedeğini alın.</div>
 </div>
 </section>
-<script>
-window.onerror = function(msg, url, line) {
-  alert("HATA: " + msg + " Satır: " + line);
-};
 </script>
 <section id="scanView" class="hidden">
 <div class="panel">
@@ -90,11 +86,6 @@ window.onerror = function(msg, url, line) {
 </div>
 </section>
 </main>
-<script>alert("HTML ÇALIŞTI");</script>
-<script>
-alert("APP JS DOSYASI ÇAĞRILDI");
-</script>
-
 <script src="./app.js"
 onload="alert('APP JS YÜKLENDİ')"
 onerror="alert('APP JS YÜKLENEMEDİ')">
