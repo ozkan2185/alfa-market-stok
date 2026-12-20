@@ -141,7 +141,7 @@ async function startScan(){
   $("video").srcObject=stream;
   await $("video").play();
 
-  $("scanStatus").textContent="Barkodu kameraya sabit tutun.";
+  $("scanStatus").textContent="Desteklenen formatlar: "+(await BarcodeDetector.getSupportedFormats()).join(", ");
 
   let lastCode="";
   let sameCount=0;
