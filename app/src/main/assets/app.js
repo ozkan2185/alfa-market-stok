@@ -300,7 +300,16 @@ async function startScan() {
    return;
   }
 
-  codeReader = new ZXing.BrowserMultiFormatReader();
+  const hints = new Map();
+
+hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+ ZXing.BarcodeFormat.EAN_13,
+ ZXing.BarcodeFormat.EAN_8
+]);
+
+hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+
+codeReader = new ZXing.BrowserMultiFormatReader(hints, 500);
   scanBusy = false;
 
   $("scanStatus").textContent = "Arka kamera açılıyor...";
