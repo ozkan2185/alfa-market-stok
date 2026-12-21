@@ -140,7 +140,10 @@ async function startScan(){
   });
 
   $("video").srcObject=stream;
-  await $("video").play();
+
+await $("video").play();
+
+$("scanStatus").textContent="Kamera çözünürlüğü: "+$("video").videoWidth+" x "+$("video").videoHeight;
 
   $("scanStatus").textContent="Desteklenen formatlar: "+(await BarcodeDetector.getSupportedFormats()).join(", ");
 
