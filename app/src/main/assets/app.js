@@ -155,7 +155,7 @@ $("scanStatus").textContent="Kamera çözünürlüğü: "+$("video").videoWidth+
 
    try {
     const codes=await detector.detect($("video"));
-$("scanStatus").textContent="Kamera çalışıyor. Algılanan barkod sayısı: "+codes.length;
+$("scanStatus").textContent="Çözünürlük: "+$("video").videoWidth+"x"+$("video").videoHeight+" | Barkod: "+codes.length;
 
     if(codes.length){
      const code=codes[0].rawValue;
