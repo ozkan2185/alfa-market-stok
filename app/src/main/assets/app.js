@@ -1,6 +1,6 @@
 console.log("Alfa Market JavaScript başladı");
 const KEY="alfa_market_products_v1";
-let products=load(), stream=null, detector=null, scanFrame=null;
+let products=load(), stream=null, detector=null, scanFrame=null, codeReader=null;
 const $=id=>document.getElementById(id);
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render()}
