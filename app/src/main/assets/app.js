@@ -315,7 +315,8 @@ codeReader=new ZXing.BrowserMultiFormatReader(hints);
   $("scanStatus").textContent="Arka kamera açılıyor...";
 
   await codeReader.decodeFromVideoDevice(
- {
+ undefined,
+ $("video"),
   video: {
    facingMode: { ideal: "environment" },
    width: { ideal: 1280 },
