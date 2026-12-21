@@ -5,6 +5,7 @@ const KEY = "alfa_market_products_v1";
 
 let products = load();
 let codeReader = null;
+let scanControls = null;
 let scanBusy = false;
 
 const $ = id => document.getElementById(id);
@@ -342,6 +343,8 @@ function validEAN(code) {
 }
 
 async function startScan() {
+ stopScan();
+ scanBusy = false;
  show("scanView");
 
  $("scanStatus").textContent = "Kamera hazırlanıyor...";
@@ -362,19 +365,18 @@ async function startScan() {
 
   hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
-  codeReader = new ZXing.BrowserMultiFormatReader(hints, 500);
+  codeReader = new ZXing.BrowserMultiFormatReader(hints, 250);
 
-  scanBusy = false;
+  $("scanStatus").textContent =
+   "Arka kamera ve otomatik netleme hazırlanıyor...";
 
-  $("scanStatus").textContent = "Arka kamera açılıyor...";
-
-  await codeReader.decodeFromConstraints(
+  scanControls = await codeReader.decodeFromConstraints(
    {
     audio: false,
     video: {
      facingMode: { ideal: "environment" },
-     width: { ideal: 1280 },
-     height: { ideal: 720 }
+     width: { ideal: 1920 },
+     height: { ideal: 1080 }
     }
    },
    $("video"),
@@ -396,8 +398,47 @@ async function startScan() {
    }
   );
 
+  const video = $("video");
+  const tracks = video.srcObject
+   ? video.srcObject.getVideoTracks()
+   : [];
+
+  if (tracks.length) {
+   const track = tracks[0];
+
+   try {
+    const capabilities = track.getCapabilities
+     ? track.getCapabilities()
+     : {};
+
+    if (capabilities.focusMode &&
+        capabilities.focusMode.includes("continuous")) {
+     await track.applyConstraints({
+      advanced: [{ focusMode: "continuous" }]
+     });
+    }
+   } catch(focusError) {
+    console.log("Otomatik netleme ayarı desteklenmiyor:", focusError);
+   }
+
+   try {
+    const capabilities = track.getCapabilities
+     ? track.getCapabilities()
+     : {};
+
+    if (capabilities.zoom &&
+        capabilities.zoom.max >= 2) {
+     await track.applyConstraints({
+      advanced: [{ zoom: Math.min(2, capabilities.zoom.max) }]
+     });
+    }
+   } catch(zoomError) {
+    console.log("Zoom ayarı desteklenmiyor:", zoomError);
+   }
+  }
+
   $("scanStatus").textContent =
-   "Barkodu kameraya gösterin.";
+   "Barkodu kameraya gösterin. Netleşmesi için telefonu sabit tutun.";
 
  } catch(e) {
   $("scanStatus").textContent =
@@ -408,16 +449,28 @@ async function startScan() {
 function stopScan() {
  scanBusy = true;
 
+ if (scanControls) {
+  try {
+   scanControls.stop();
+  } catch(e) {}
+  scanControls = null;
+ }
+
  if (codeReader) {
   try {
    codeReader.reset();
   } catch(e) {}
-
   codeReader = null;
  }
 
  if ($("video")) {
-  $("video").srcObject = null;
+  const video = $("video");
+
+  if (video.srcObject) {
+   video.srcObject.getTracks().forEach(track => track.stop());
+  }
+
+  video.srcObject = null;
  }
 }
 
@@ -427,4 +480,3 @@ if ("serviceWorker" in navigator &&
 }
 
 render();
-
