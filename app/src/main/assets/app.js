@@ -365,18 +365,18 @@ async function startScan() {
 
   hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
-  codeReader = new ZXing.BrowserMultiFormatReader(hints, 250);
+  codeReader = new ZXing.BrowserMultiFormatReader(hints, 150);
 
   $("scanStatus").textContent =
-   "Arka kamera ve otomatik netleme hazırlanıyor...";
+   "Otomatik netleme hazırlanıyor...";
 
   scanControls = await codeReader.decodeFromConstraints(
    {
     audio: false,
     video: {
      facingMode: { ideal: "environment" },
-     width: { ideal: 1920 },
-     height: { ideal: 1080 }
+     width: { ideal: 1280 },
+     height: { ideal: 720 }
     }
    },
    $("video"),
@@ -399,6 +399,7 @@ async function startScan() {
   );
 
   const video = $("video");
+
   const tracks = video.srcObject
    ? video.srcObject.getVideoTracks()
    : [];
@@ -417,28 +418,13 @@ async function startScan() {
       advanced: [{ focusMode: "continuous" }]
      });
     }
-   } catch(focusError) {
-    console.log("Otomatik netleme ayarı desteklenmiyor:", focusError);
-   }
-
-   try {
-    const capabilities = track.getCapabilities
-     ? track.getCapabilities()
-     : {};
-
-    if (capabilities.zoom &&
-        capabilities.zoom.max >= 2) {
-     await track.applyConstraints({
-      advanced: [{ zoom: Math.min(2, capabilities.zoom.max) }]
-     });
-    }
-   } catch(zoomError) {
-    console.log("Zoom ayarı desteklenmiyor:", zoomError);
+   } catch(e) {
+    console.log("Otomatik netleme desteklenmiyor:", e);
    }
   }
 
   $("scanStatus").textContent =
-   "Barkodu kameraya gösterin. Netleşmesi için telefonu sabit tutun.";
+   "Barkodu gösterin. Kamera otomatik netleyecektir.";
 
  } catch(e) {
   $("scanStatus").textContent =
