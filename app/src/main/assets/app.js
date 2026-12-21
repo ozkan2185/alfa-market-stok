@@ -49,6 +49,19 @@ function show(which) {
  }
 }
 
+// Android geri tuşu barkod ekranındayken bu fonksiyonu çağıracak.
+function handleAndroidBack() {
+ const scanView = $("scanView");
+
+ if (scanView && !scanView.classList.contains("hidden")) {
+  stopScan();
+  show("productsView");
+  return true;
+ }
+
+ return false;
+}
+
 function render() {
  const q = $("search").value.trim().toLocaleLowerCase("tr-TR");
 
