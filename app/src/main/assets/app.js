@@ -119,81 +119,31 @@ async function startScan(){
  show("scanView");
  $("scanStatus").textContent="Kamera hazırlanıyor...";
 
- if (!("BarcodeDetector" in window)) {
-  $("scanStatus").textContent="Barkod okuyucu desteklenmiyor.";
-  return;
- }
-
  try {
-  detector = new BarcodeDetector({
-   formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39"]
-});
+  if(!window.ZXing){
+   $("scanStatus").textContent="ZXing kütüphanesi yüklenemedi.";
+   return;
+  }
 
-  stream = await navigator.mediaDevices.getUserMedia({
-   video:{
- facingMode:{ideal:"environment"},
- width:{ideal:1280},
- height:{ideal:720},
- focusMode:"continuous"
-},
-   audio:false
-  });
+  codeReader = new ZXing.BrowserMultiFormatReader();
 
-  $("video").srcObject=stream;
+  $("scanStatus").textContent="Kamera açılıyor...";
 
-await $("video").play();
-
-$("scanStatus").textContent="Kamera çözünürlüğü: "+$("video").videoWidth+" x "+$("video").videoHeight;
-
-  $("scanStatus").textContent="Desteklenen formatlar: "+(await BarcodeDetector.getSupportedFormats()).join(", ");
-
-  let lastCode="";
-  let sameCount=0;
-
-  const tick=async()=>{
-   if(!stream)return;
-if($("video").readyState < 2){
- scanFrame=requestAnimationFrame(tick);
- return;
-}
-
-   try {
-    const codes=await detector.detect($("video"));
-$("scanStatus").textContent="Çözünürlük: "+$("video").videoWidth+"x"+$("video").videoHeight+" | Barkod: "+codes.length;
-
-    if(codes.length){
-     const code=codes[0].rawValue;
-
-     if(code){
-      if(code===lastCode){
-       sameCount++;
-      }else{
-       lastCode=code;
-       sameCount=1;
-      }
-
-      if(sameCount>=3){
-       $("barcode").value=code;
-       stopScan();
-       show("addView");
-       return;
-      }
-     }else{
-      lastCode="";
-      sameCount=0;
-     }
+  await codeReader.decodeFromVideoDevice(
+   undefined,
+   $("video"),
+   (result, error) => {
+    if(result){
+     $("barcode").value=result.getText();
+     $("scanStatus").textContent="Barkod okundu: "+result.getText();
+     stopScan();
+     show("addView");
     }
-   }catch(e){
- $("scanStatus").textContent="Okuma hatası: "+e.message;
-}
+   }
+  );
 
-   scanFrame=requestAnimationFrame(tick);
-  };
-
-  tick();
-
- }catch(e){
-  $("scanStatus").textContent="Kamera açılamadı.";
+ } catch(e) {
+  $("scanStatus").textContent="Okuyucu hatası: "+e.message;
  }
 }
 function stopScan(){if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if($("video"))$("video").srcObject=null}
