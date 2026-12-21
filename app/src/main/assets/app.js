@@ -2,6 +2,7 @@
 console.log("Alfa Market JavaScript başladı");
 
 const KEY = "alfa_market_products_v1";
+
 let products = load();
 let codeReader = null;
 let scanBusy = false;
@@ -33,21 +34,30 @@ function show(which) {
   $(id).classList.toggle("hidden", id !== which);
  });
 
- $("tabProducts").className = which === "productsView" ? "" : "secondary";
- $("tabAdd").className = which === "addView" ? "" : "secondary";
- $("tabBackup").className = which === "backupView" ? "" : "secondary";
+ $("tabProducts").className =
+  which === "productsView" ? "" : "secondary";
 
- if (which !== "scanView") stopScan();
+ $("tabAdd").className =
+  which === "addView" ? "" : "secondary";
+
+ $("tabBackup").className =
+  which === "backupView" ? "" : "secondary";
+
+ if (which !== "scanView") {
+  stopScan();
+ }
 }
 
 function render() {
  const q = $("search").value.trim().toLocaleLowerCase("tr-TR");
 
  const filtered = products.filter(p =>
-  (p.name + " " + p.barcode).toLocaleLowerCase("tr-TR").includes(q)
+  (p.name + " " + p.barcode)
+   .toLocaleLowerCase("tr-TR").includes(q)
  );
 
  $("productCount").textContent = products.length;
+
  $("lowCount").textContent = products.filter(p =>
   Number(p.qty) <= Number(p.min)
  ).length;
@@ -68,11 +78,14 @@ function render() {
   el.className = "product";
 
   const info = document.createElement("div");
+
   const title = document.createElement("strong");
   title.textContent = p.name;
 
   const sub = document.createElement("small");
-  sub.textContent = (p.barcode || "Barkod yok") + " · Satış: " + money(p.sell);
+  sub.textContent =
+   (p.barcode || "Barkod yok") +
+   " · Satış: " + money(p.sell);
 
   info.append(title, sub);
 
@@ -80,11 +93,14 @@ function render() {
   right.style.textAlign = "right";
 
   const stock = document.createElement("div");
-  stock.className = "stock" + (Number(p.qty) <= Number(p.min) ? " low" : "");
+  stock.className =
+   "stock" + (Number(p.qty) <= Number(p.min) ? " low" : "");
+
   stock.textContent = "Stok: " + p.qty;
 
   const controls = document.createElement("div");
   controls.style.display = "flex";
+  controls.style.flexWrap = "wrap";
   controls.style.gap = "5px";
   controls.style.marginTop = "6px";
 
@@ -106,18 +122,41 @@ function render() {
   edit.style.padding = "7px 9px";
   edit.onclick = () => editProduct(p.id);
 
-  controls.append(entry, exit, edit);
+  const del = document.createElement("button");
+  del.className = "secondary";
+  del.textContent = "Sil";
+  del.style.padding = "7px 9px";
+  del.onclick = () => deleteProduct(p.id);
+
+  controls.append(entry, exit, edit, del);
   right.append(stock, controls);
   el.append(info, right);
   list.append(el);
  });
 }
 
+function deleteProduct(id) {
+ const p = products.find(x => x.id === id);
+ if (!p) return;
+
+ if (!confirm('"' + p.name + '" ürününü silmek istiyor musunuz?')) {
+  return;
+ }
+
+ products = products.filter(x => x.id !== id);
+ save();
+
+ alert("Ürün silindi.");
+}
+
 function changeStock(id, direction) {
  const p = products.find(x => x.id === id);
  if (!p) return;
 
- const label = direction > 0 ? "Stok giriş miktarı" : "Stok çıkış miktarı";
+ const label = direction > 0
+  ? "Stok giriş miktarı"
+  : "Stok çıkış miktarı";
+
  const raw = prompt(label + " (adet):", "1");
 
  if (raw === null) return;
@@ -173,13 +212,16 @@ $("saveProduct").onclick = () => {
   return;
  }
 
- if (barcode && products.some(p => p.barcode === barcode && p.id !== id)) {
+ if (barcode && products.some(p =>
+  p.barcode === barcode && p.id !== id
+ )) {
   alert("Bu barkod başka bir üründe kayıtlı.");
   return;
  }
 
  const item = {
-  id: id || String(Date.now()) + "_" + Math.random().toString(16).slice(2),
+  id: id || String(Date.now()) + "_" +
+   Math.random().toString(16).slice(2),
   name,
   barcode,
   buy: Number($("buy").value) || 0,
@@ -201,6 +243,7 @@ $("saveProduct").onclick = () => {
 };
 
 $("cancelEdit").onclick = clearForm;
+
 $("search").addEventListener("input", render);
 
 $("tabProducts").onclick = () => show("productsView");
@@ -220,21 +263,26 @@ $("exportBtn").onclick = () => {
   products
  };
 
- const name = "alfa-market-yedek-" + new Date().toISOString().slice(0, 10) + ".json";
+ const name =
+  "alfa-market-yedek-" +
+  new Date().toISOString().slice(0, 10) + ".json";
 
  if (window.Android && window.Android.saveFile) {
   window.Android.saveFile(JSON.stringify(data, null, 2), name);
   $("backupStatus").textContent = "Yedek kaydediliyor...";
  } else {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
-   type: "application/json"
-  });
+  const blob = new Blob(
+   [JSON.stringify(data, null, 2)],
+   { type: "application/json" }
+  );
 
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
+
   a.href = url;
   a.download = name;
   a.click();
+
   URL.revokeObjectURL(url);
 
   $("backupStatus").textContent = "Yedek dosyası indirildi.";
@@ -252,7 +300,9 @@ $("fileInput").onchange = async e => {
   const arr = Array.isArray(data) ? data : data.products;
 
   if (!Array.isArray(arr) ||
-      !confirm("Bu yedek mevcut ürün listesinin yerine yüklensin mi?")) return;
+      !confirm("Bu yedek mevcut ürün listesinin yerine yüklensin mi?")) {
+   return;
+  }
 
   products = arr;
   save();
@@ -287,35 +337,46 @@ function validEAN(code) {
   sum += digit * (position % 2 === 0 ? 3 : 1);
  }
 
- return (10 - sum % 10) % 10 === Number(code[code.length - 1]);
+ return (10 - sum % 10) % 10 ===
+  Number(code[code.length - 1]);
 }
 
 async function startScan() {
  show("scanView");
+
  $("scanStatus").textContent = "Kamera hazırlanıyor...";
 
  try {
   if (!window.ZXing) {
-   $("scanStatus").textContent = "ZXing kütüphanesi yüklenemedi.";
+   $("scanStatus").textContent =
+    "ZXing kütüphanesi yüklenemedi.";
    return;
   }
 
   const hints = new Map();
 
-hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
- ZXing.BarcodeFormat.EAN_13,
- ZXing.BarcodeFormat.EAN_8
-]);
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+   ZXing.BarcodeFormat.EAN_13,
+   ZXing.BarcodeFormat.EAN_8
+  ]);
 
-hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
-codeReader = new ZXing.BrowserMultiFormatReader(hints, 500);
+  codeReader = new ZXing.BrowserMultiFormatReader(hints, 500);
+
   scanBusy = false;
 
   $("scanStatus").textContent = "Arka kamera açılıyor...";
 
-  await codeReader.decodeFromVideoDevice(
-   undefined,
+  await codeReader.decodeFromConstraints(
+   {
+    audio: false,
+    video: {
+     facingMode: { ideal: "environment" },
+     width: { ideal: 1280 },
+     height: { ideal: 720 }
+    }
+   },
    $("video"),
    (result, error) => {
     if (result && !scanBusy) {
@@ -325,21 +386,22 @@ codeReader = new ZXing.BrowserMultiFormatReader(hints, 500);
       scanBusy = true;
 
       $("barcode").value = code;
-      $("scanStatus").textContent = "Barkod okundu: " + code;
+      $("scanStatus").textContent =
+       "Barkod okundu: " + code;
 
       stopScan();
       show("addView");
-     } else if (code) {
-      $("scanStatus").textContent = "EAN-8 veya EAN-13 barkodu bekleniyor.";
      }
     }
    }
   );
 
-  $("scanStatus").textContent = "Barkodu kameraya gösterin.";
+  $("scanStatus").textContent =
+   "Barkodu kameraya gösterin.";
 
  } catch(e) {
-  $("scanStatus").textContent = "Okuyucu hatası: " + e.message;
+  $("scanStatus").textContent =
+   "Okuyucu hatası: " + e.message;
  }
 }
 
@@ -359,8 +421,10 @@ function stopScan() {
  }
 }
 
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+if ("serviceWorker" in navigator &&
+    location.protocol.startsWith("http")) {
  navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
 render();
+
