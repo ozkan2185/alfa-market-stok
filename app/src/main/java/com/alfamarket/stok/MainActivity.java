@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
 
                 } else {
                     pendingPermissionRequest.deny();
+
                     Toast.makeText(
                         this,
                         "Kamera izni verilmedi.",
@@ -110,8 +111,12 @@ public class MainActivity extends Activity {
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues values = new ContentValues();
+
                 values.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                values.put(
+                    MediaStore.Downloads.MIME_TYPE,
+                    "application/json"
+                );
                 values.put(
                     MediaStore.Downloads.RELATIVE_PATH,
                     Environment.DIRECTORY_DOWNLOADS
@@ -122,13 +127,16 @@ public class MainActivity extends Activity {
                     values
                 );
 
-                if (uri == null)
+                if (uri == null) {
                     throw new Exception("Dosya oluşturulamadı");
+                }
 
                 try (OutputStream out =
                     getContentResolver().openOutputStream(uri)) {
-                    if (out == null)
+
+                    if (out == null) {
                         throw new Exception("Dosya açılamadı");
+                    }
 
                     out.write(data.getBytes(StandardCharsets.UTF_8));
                 }
@@ -165,11 +173,23 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-        } else {
+        if (web == null) {
             super.onBackPressed();
+            return;
         }
+
+        web.evaluateJavascript(
+            "(function() {" +
+            "if (typeof handleAndroidBack === 'function') {" +
+            "return handleAndroidBack();" +
+            "}" +
+            "return false;" +
+            "})()",
+            result -> {
+                if (!"true".equals(result)) {
+                    finish();
+                }
+            }
+        );
     }
 }
-
