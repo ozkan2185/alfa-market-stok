@@ -298,7 +298,17 @@ async function startScan(){
    return;
   }
 
-  codeReader=new ZXing.BrowserMultiFormatReader();
+  const hints = new Map();
+hints.set(
+ ZXing.DecodeHintType.POSSIBLE_FORMATS,
+ [
+  ZXing.BarcodeFormat.EAN_13,
+  ZXing.BarcodeFormat.EAN_8
+ ]
+);
+hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+
+codeReader=new ZXing.BrowserMultiFormatReader(hints);
 
   scanBusy=false;
 
