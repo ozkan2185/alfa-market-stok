@@ -152,6 +152,10 @@ $("scanStatus").textContent="Kamera çözünürlüğü: "+$("video").videoWidth+
 
   const tick=async()=>{
    if(!stream)return;
+if($("video").readyState < 2){
+ scanFrame=requestAnimationFrame(tick);
+ return;
+}
 
    try {
     const codes=await detector.detect($("video"));
