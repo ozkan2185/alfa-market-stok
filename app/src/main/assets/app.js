@@ -146,6 +146,18 @@ async function startScan(){
   $("scanStatus").textContent="Okuyucu hatası: "+e.message;
  }
 }
-function stopScan(){if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if($("video"))$("video").srcObject=null}
+function stopScan(){
+ if(codeReader){
+  codeReader.reset();
+  codeReader=null;
+ }
+ if(stream){
+  stream.getTracks().forEach(t=>t.stop());
+  stream=null;
+ }
+ if($("video")){
+  $("video").srcObject=null;
+ }
+}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();
