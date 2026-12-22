@@ -15,7 +15,19 @@ android {
         versionName '1.0'
     }
 }
-
 dependencies {
+    // Mevcut Google barkod okuyucu
     implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+
+    // Kamera sistemi
+    implementation 'androidx.camera:camera-core:1.4.2'
+    implementation 'androidx.camera:camera-camera2:1.4.2'
+    implementation 'androidx.camera:camera-lifecycle:1.4.2'
+    implementation 'androidx.camera:camera-view:1.4.2'
+
+    // Google ML Kit barkod algılama
+    implementation 'com.google.mlkit:barcode-scanning:17.3.0'
+
+    // Android ekran ve pencere ayarları
+    implementation 'androidx.core:core:1.15.0'
 }
