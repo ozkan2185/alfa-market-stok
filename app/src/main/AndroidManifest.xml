@@ -1,11 +1,12 @@
-
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.CAMERA"/>
 
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="Alfa Market"
+        android:label="STOK TAKİP PROGRAMI"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:usesCleartextTraffic="true">
 
         <activity
@@ -25,4 +26,5 @@
         </activity>
 
     </application>
+
 </manifest>
