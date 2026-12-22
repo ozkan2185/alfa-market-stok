@@ -51,15 +51,27 @@ function show(which) {
 // Android geri tuşu
 function handleAndroidBack() {
  const scanView = $("scanView");
+ const addView = $("addView");
+ const backupView = $("backupView");
 
  if (scanView && !scanView.classList.contains("hidden")) {
+  show("addView");
+  return true;
+ }
+
+ if (addView && !addView.classList.contains("hidden")) {
+  clearForm();
+  show("productsView");
+  return true;
+ }
+
+ if (backupView && !backupView.classList.contains("hidden")) {
   show("productsView");
   return true;
  }
 
  return false;
 }
-
 // Ürün listesini göster
 function render() {
  const q = $("search").value.trim().toLocaleLowerCase("tr-TR");
