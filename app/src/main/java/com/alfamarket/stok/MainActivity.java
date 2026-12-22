@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
@@ -23,6 +24,9 @@ import android.net.Uri;
 import android.widget.Toast;
 
 import androidx.core.view.WindowCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.graphics.Insets;
 
 import java.io.OutputStream;
 import java.io.File;
@@ -43,9 +47,8 @@ public class MainActivity extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
 
-        // Sistem çubuklarını görünür tut.
         WindowCompat.setDecorFitsSystemWindows(
-            getWindow(), true
+            getWindow(), false
         );
 
         getWindow().setStatusBarColor(Color.WHITE);
@@ -56,8 +59,37 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         );
 
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.WHITE);
+
         web = new WebView(this);
         web.setBackgroundColor(Color.WHITE);
+
+        root.addView(
+            web,
+            new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        );
+
+        ViewCompat.setOnApplyWindowInsetsListener(
+            root, (view, insets) -> {
+
+                Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                );
+
+                view.setPadding(
+                    bars.left,
+                    bars.top,
+                    bars.right,
+                    bars.bottom
+                );
+
+                return insets;
+            }
+        );
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -149,7 +181,9 @@ public class MainActivity extends Activity {
             }
         });
 
-        setContentView(web);
+        setContentView(root);
+
+        ViewCompat.requestApplyInsets(root);
 
         web.loadUrl("file:///android_asset/index.html");
     }
