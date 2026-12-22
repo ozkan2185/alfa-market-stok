@@ -24,6 +24,7 @@ import android.net.Uri;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.graphics.Insets;
 
 import java.io.OutputStream;
 import java.io.File;
@@ -52,26 +53,30 @@ public class MainActivity extends Activity {
         );
 
         // Sistem çubukları için içerik boşluğu
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowCompat.setDecorFitsSystemWindows(
+            getWindow(), false
+        );
 
         web = new WebView(this);
         web.setBackgroundColor(Color.WHITE);
 
-        ViewCompat.setOnApplyWindowInsetsListener(web, (view, insets) -> {
-            android.graphics.Insets bars =
-                insets.getInsets(
+        ViewCompat.setOnApplyWindowInsetsListener(
+            web, (view, insets) -> {
+
+                Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
-                ).toPlatformInsets();
+                );
 
-            view.setPadding(
-                bars.left,
-                bars.top,
-                bars.right,
-                bars.bottom
-            );
+                view.setPadding(
+                    bars.left,
+                    bars.top,
+                    bars.right,
+                    bars.bottom
+                );
 
-            return insets;
-        });
+                return insets;
+            }
+        );
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -97,9 +102,13 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
 
         web.setWebChromeClient(new WebChromeClient() {
+
             @Override
-            public void onPermissionRequest(PermissionRequest request) {
+            public void onPermissionRequest(
+                PermissionRequest request
+            ) {
                 runOnUiThread(() -> {
+
                     if (Build.VERSION.SDK_INT >= 23 &&
                         checkSelfPermission(Manifest.permission.CAMERA)
                         != PackageManager.PERMISSION_GRANTED) {
@@ -127,6 +136,7 @@ public class MainActivity extends Activity {
 
     // Yeni küçük barkod ekranını aç
     private void openBarcodeScanner() {
+
         Intent intent = new Intent(
             MainActivity.this,
             ScannerActivity.class
@@ -145,7 +155,11 @@ public class MainActivity extends Activity {
         int resultCode,
         Intent data
     ) {
-        super.onActivityResult(requestCode, resultCode, data);
+        super.onActivityResult(
+            requestCode,
+            resultCode,
+            data
+        );
 
         if (requestCode == BARCODE_SCAN_REQUEST) {
 
@@ -186,20 +200,25 @@ public class MainActivity extends Activity {
         int[] grantResults
     ) {
         super.onRequestPermissionsResult(
-            requestCode, permissions, grantResults
+            requestCode,
+            permissions,
+            grantResults
         );
 
         if (requestCode == CAMERA_PERMISSION_REQUEST) {
+
             if (pendingPermissionRequest != null) {
 
                 if (grantResults.length > 0 &&
-                    grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    grantResults[0] ==
+                    PackageManager.PERMISSION_GRANTED) {
 
                     pendingPermissionRequest.grant(
                         pendingPermissionRequest.getResources()
                     );
 
                 } else {
+
                     pendingPermissionRequest.deny();
 
                     Toast.makeText(
@@ -214,17 +233,25 @@ public class MainActivity extends Activity {
         }
     }
 
+    // Yedek dosyasını kaydet
     private void saveBackup(String data, String name) {
+
         try {
+
             if (Build.VERSION.SDK_INT >= 29) {
 
                 ContentValues values = new ContentValues();
 
-                values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                values.put(
+                    MediaStore.Downloads.DISPLAY_NAME,
+                    name
+                );
+
                 values.put(
                     MediaStore.Downloads.MIME_TYPE,
                     "application/json"
                 );
+
                 values.put(
                     MediaStore.Downloads.RELATIVE_PATH,
                     Environment.DIRECTORY_DOWNLOADS
@@ -236,17 +263,23 @@ public class MainActivity extends Activity {
                 );
 
                 if (uri == null) {
-                    throw new Exception("Dosya oluşturulamadı");
+                    throw new Exception(
+                        "Dosya oluşturulamadı"
+                    );
                 }
 
                 try (OutputStream out =
                     getContentResolver().openOutputStream(uri)) {
 
                     if (out == null) {
-                        throw new Exception("Dosya açılamadı");
+                        throw new Exception(
+                            "Dosya açılamadı"
+                        );
                     }
 
-                    out.write(data.getBytes(StandardCharsets.UTF_8));
+                    out.write(
+                        data.getBytes(StandardCharsets.UTF_8)
+                    );
                 }
 
             } else {
@@ -263,7 +296,9 @@ public class MainActivity extends Activity {
                 try (FileOutputStream out =
                     new FileOutputStream(file)) {
 
-                    out.write(data.getBytes(StandardCharsets.UTF_8));
+                    out.write(
+                        data.getBytes(StandardCharsets.UTF_8)
+                    );
                 }
             }
 
@@ -299,6 +334,7 @@ public class MainActivity extends Activity {
             "return false;" +
             "})()",
             result -> {
+
                 if (!"true".equals(result)) {
                     finish();
                 }
