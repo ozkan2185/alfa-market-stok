@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.graphics.Color;
+import android.view.View;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
@@ -18,10 +21,9 @@ import android.content.ContentValues;
 import android.provider.MediaStore;
 import android.net.Uri;
 
-import com.google.mlkit.vision.barcode.common.Barcode;
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import java.io.OutputStream;
 import java.io.File;
@@ -34,12 +36,42 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingPermissionRequest;
 
     private static final int CAMERA_PERMISSION_REQUEST = 1001;
+    private static final int BARCODE_SCAN_REQUEST = 2002;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
 
+        // Saat ve bildirim çubuğunu görünür tut
+        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setNavigationBarColor(Color.WHITE);
+
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        );
+
+        // Sistem çubukları için içerik boşluğu
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
         web = new WebView(this);
+        web.setBackgroundColor(Color.WHITE);
+
+        ViewCompat.setOnApplyWindowInsetsListener(web, (view, insets) -> {
+            android.graphics.Insets bars =
+                insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                ).toPlatformInsets();
+
+            view.setPadding(
+                bars.left,
+                bars.top,
+                bars.right,
+                bars.bottom
+            );
+
+            return insets;
+        });
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -87,77 +119,64 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
+
+        ViewCompat.requestApplyInsets(web);
+
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    // Yeni küçük barkod ekranını aç
     private void openBarcodeScanner() {
+        Intent intent = new Intent(
+            MainActivity.this,
+            ScannerActivity.class
+        );
 
-        GmsBarcodeScannerOptions options =
-            new GmsBarcodeScannerOptions.Builder()
-                .setBarcodeFormats(
-                    Barcode.FORMAT_EAN_13,
-                    Barcode.FORMAT_EAN_8
-                )
-                .enableAutoZoom()
-                .build();
+        startActivityForResult(
+            intent,
+            BARCODE_SCAN_REQUEST
+        );
+    }
 
-        GmsBarcodeScanner scanner =
-            GmsBarcodeScanning.getClient(this, options);
+    // Barkod sonucunu JavaScript'e gönder
+    @Override
+    protected void onActivityResult(
+        int requestCode,
+        int resultCode,
+        Intent data
+    ) {
+        super.onActivityResult(requestCode, resultCode, data);
 
-        scanner.startScan()
-            .addOnSuccessListener(barcode -> {
+        if (requestCode == BARCODE_SCAN_REQUEST) {
 
-                String value = barcode.getRawValue();
+            if (resultCode == RESULT_OK && data != null) {
+
+                String value = data.getStringExtra("barcode");
 
                 if (value != null && web != null) {
+
                     String safeValue =
                         org.json.JSONObject.quote(value);
 
-                    web.post(() -> web.evaluateJavascript(
+                    web.evaluateJavascript(
                         "if(window.onNativeBarcodeResult){" +
                         "window.onNativeBarcodeResult(" +
                         safeValue + ");}",
                         null
-                    ));
+                    );
                 }
 
-            })
-            .addOnCanceledListener(() -> {
+            } else {
 
                 if (web != null) {
-                    web.post(() -> web.evaluateJavascript(
+                    web.evaluateJavascript(
                         "if(window.onNativeBarcodeCancelled){" +
                         "window.onNativeBarcodeCancelled();}",
                         null
-                    ));
+                    );
                 }
-
-            })
-            .addOnFailureListener(error -> {
-
-                String message = error.getMessage();
-
-                if (message != null &&
-                    message.contains("Failed to scan code")) {
-
-                    if (web != null) {
-                        web.post(() -> web.evaluateJavascript(
-                            "if(window.onNativeBarcodeCancelled){" +
-                            "window.onNativeBarcodeCancelled();}",
-                            null
-                        ));
-                    }
-
-                    return;
-                }
-
-                Toast.makeText(
-                    this,
-                    "Barkod okuyucu açılamadı: " +
-                    message,
-                    Toast.LENGTH_LONG
-                ).show();
-            });
+            }
+        }
     }
 
     @Override
