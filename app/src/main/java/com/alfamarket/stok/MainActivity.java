@@ -1,3 +1,4 @@
+
 package com.alfamarket.stok;
 
 import android.app.Activity;
@@ -22,9 +23,6 @@ import android.net.Uri;
 import android.widget.Toast;
 
 import androidx.core.view.WindowCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.graphics.Insets;
 
 import java.io.OutputStream;
 import java.io.File;
@@ -45,6 +43,11 @@ public class MainActivity extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
 
+        // Sistem çubuklarını görünür tut.
+        WindowCompat.setDecorFitsSystemWindows(
+            getWindow(), true
+        );
+
         getWindow().setStatusBarColor(Color.WHITE);
         getWindow().setNavigationBarColor(Color.WHITE);
 
@@ -53,29 +56,8 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         );
 
-        WindowCompat.setDecorFitsSystemWindows(
-            getWindow(), false
-        );
-
         web = new WebView(this);
         web.setBackgroundColor(Color.WHITE);
-
-        ViewCompat.setOnApplyWindowInsetsListener(
-            web, (view, insets) -> {
-                Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                );
-
-                view.setPadding(
-                    bars.left,
-                    bars.top,
-                    bars.right,
-                    bars.bottom
-                );
-
-                return insets;
-            }
-        );
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -168,7 +150,6 @@ public class MainActivity extends Activity {
         });
 
         setContentView(web);
-        ViewCompat.requestApplyInsets(web);
 
         web.loadUrl("file:///android_asset/index.html");
     }
