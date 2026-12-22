@@ -72,6 +72,7 @@ function handleAndroidBack() {
 
  return false;
 }
+
 // Ürün listesini göster
 function render() {
  const q = $("search").value.trim().toLocaleLowerCase("tr-TR");
@@ -214,6 +215,12 @@ function clearForm() {
  $("formTitle").textContent = "Yeni ürün ekle";
 }
 
+// Yalnızca barkodu temizle
+function clearBarcode() {
+ $("barcode").value = "";
+ $("barcode").focus();
+}
+
 // Ürün düzenle
 function editProduct(id) {
  const p = products.find(x => x.id === id);
@@ -327,10 +334,13 @@ $("exportBtn").onclick = () => {
 };
 
 // Yedek içe aktar
-$("importBtn").onclick = () => $("fileInput").click();
+$("importBtn").onclick = () => {
+ $("fileInput").click();
+};
 
 $("fileInput").onchange = async e => {
  const file = e.target.files[0];
+
  if (!file) return;
 
  try {
@@ -338,25 +348,54 @@ $("fileInput").onchange = async e => {
   const arr = Array.isArray(data) ? data : data.products;
 
   if (!Array.isArray(arr)) {
-   alert("Geçersiz yedek dosyası.");
+   throw new Error("Ürün listesi bulunamadı.");
+  }
+
+  // Yedek içindeki ürünleri kontrol et
+  const valid = arr.every(p =>
+   p &&
+   typeof p.name === "string" &&
+   p.name.trim() !== "" &&
+   p.id !== undefined &&
+   Number.isFinite(Number(p.qty)) &&
+   Number.isFinite(Number(p.min))
+  );
+
+  if (!valid) {
+   throw new Error("Yedek dosyasındaki ürün bilgileri hatalı.");
+  }
+
+  if (!confirm(
+   "Bu yedek mevcut ürün listesinin yerine yüklensin mi?\n\n" +
+   "Mevcut ürün sayısı: " + products.length +
+   "\nYedekteki ürün sayısı: " + arr.length
+  )) {
    return;
   }
 
-  if (!confirm("Bu yedek mevcut ürün listesinin yerine yüklensin mi?")) {
-   return;
-  }
-
+  // Mevcut listeyi ancak onaydan sonra değiştir
+  const oldProducts = products;
   products = arr;
-  save();
 
-  $("backupStatus").textContent = "Yedek başarıyla yüklendi.";
+  try {
+   save();
+  } catch(saveError) {
+   products = oldProducts;
+   throw saveError;
+  }
+
+  $("backupStatus").textContent =
+   "Yedek başarıyla yüklendi. Ürün sayısı: " + products.length;
+
   show("productsView");
 
- } catch(err) {
-  alert("Yedek dosyası okunamadı.");
- }
+  alert("Yedek başarıyla geri yüklendi.");
 
- e.target.value = "";
+ } catch(err) {
+  alert("Yedek yüklenemedi: " + err.message);
+ } finally {
+  e.target.value = "";
+ }
 };
 
 // Google barkod okuyucuyu aç
