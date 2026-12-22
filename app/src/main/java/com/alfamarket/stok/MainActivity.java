@@ -1,4 +1,3 @@
-
 package com.alfamarket.stok;
 
 import android.app.Activity;
@@ -14,12 +13,13 @@ import android.webkit.WebChromeClient;
 import android.webkit.PermissionRequest;
 import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
-import android.widget.Toast;
+import android.webkit.ValueCallback;
 import android.os.Environment;
 import android.os.Build;
 import android.content.ContentValues;
 import android.provider.MediaStore;
 import android.net.Uri;
+import android.widget.Toast;
 
 import androidx.core.view.WindowCompat;
 import androidx.core.view.ViewCompat;
@@ -35,15 +35,16 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private PermissionRequest pendingPermissionRequest;
+    private ValueCallback<Uri[]> filePathCallback;
 
     private static final int CAMERA_PERMISSION_REQUEST = 1001;
     private static final int BARCODE_SCAN_REQUEST = 2002;
+    private static final int FILE_CHOOSER_REQUEST = 3001;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
 
-        // Saat ve bildirim çubuğunu görünür tut
         getWindow().setStatusBarColor(Color.WHITE);
         getWindow().setNavigationBarColor(Color.WHITE);
 
@@ -52,7 +53,6 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         );
 
-        // Sistem çubukları için içerik boşluğu
         WindowCompat.setDecorFitsSystemWindows(
             getWindow(), false
         );
@@ -62,7 +62,6 @@ public class MainActivity extends Activity {
 
         ViewCompat.setOnApplyWindowInsetsListener(
             web, (view, insets) -> {
-
                 Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
                 );
@@ -125,18 +124,56 @@ public class MainActivity extends Activity {
                     }
                 });
             }
+
+            @Override
+            public boolean onShowFileChooser(
+                WebView view,
+                ValueCallback<Uri[]> callback,
+                FileChooserParams params
+            ) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                    filePathCallback = null;
+                }
+
+                filePathCallback = callback;
+
+                Intent intent;
+
+                try {
+                    intent = params.createIntent();
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+
+                    startActivityForResult(
+                        intent,
+                        FILE_CHOOSER_REQUEST
+                    );
+
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    callback.onReceiveValue(null);
+
+                    Toast.makeText(
+                        MainActivity.this,
+                        "Dosya seçici açılamadı.",
+                        Toast.LENGTH_LONG
+                    ).show();
+
+                    return false;
+                }
+
+                return true;
+            }
         });
 
         setContentView(web);
-
         ViewCompat.requestApplyInsets(web);
 
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    // Yeni küçük barkod ekranını aç
     private void openBarcodeScanner() {
-
         Intent intent = new Intent(
             MainActivity.this,
             ScannerActivity.class
@@ -148,7 +185,6 @@ public class MainActivity extends Activity {
         );
     }
 
-    // Barkod sonucunu JavaScript'e gönder
     @Override
     protected void onActivityResult(
         int requestCode,
@@ -160,6 +196,27 @@ public class MainActivity extends Activity {
             resultCode,
             data
         );
+
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+
+            if (filePathCallback != null) {
+
+                Uri[] results = null;
+
+                if (resultCode == RESULT_OK && data != null) {
+                    Uri uri = data.getData();
+
+                    if (uri != null) {
+                        results = new Uri[]{uri};
+                    }
+                }
+
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            }
+
+            return;
+        }
 
         if (requestCode == BARCODE_SCAN_REQUEST) {
 
@@ -233,7 +290,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Yedek dosyasını kaydet
     private void saveBackup(String data, String name) {
 
         try {
@@ -263,18 +319,14 @@ public class MainActivity extends Activity {
                 );
 
                 if (uri == null) {
-                    throw new Exception(
-                        "Dosya oluşturulamadı"
-                    );
+                    throw new Exception("Dosya oluşturulamadı");
                 }
 
                 try (OutputStream out =
                     getContentResolver().openOutputStream(uri)) {
 
                     if (out == null) {
-                        throw new Exception(
-                            "Dosya açılamadı"
-                        );
+                        throw new Exception("Dosya açılamadı");
                     }
 
                     out.write(
@@ -334,7 +386,6 @@ public class MainActivity extends Activity {
             "return false;" +
             "})()",
             result -> {
-
                 if (!"true".equals(result)) {
                     finish();
                 }
