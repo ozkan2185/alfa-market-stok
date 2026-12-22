@@ -49,7 +49,7 @@ function show(which) {
  }
 }
 
-// Android geri tuşu barkod ekranındayken bu fonksiyonu çağıracak.
+// Android geri tuşu
 function handleAndroidBack() {
  const scanView = $("scanView");
 
@@ -256,7 +256,10 @@ $("saveProduct").onclick = () => {
  alert("Ürün kaydedildi.");
 };
 
-$("cancelEdit").onclick = clearForm;
+$("cancelEdit").onclick = () => {
+ clearForm();
+ show("productsView");
+};
 
 $("search").addEventListener("input", render);
 
@@ -313,8 +316,12 @@ $("fileInput").onchange = async e => {
   const data = JSON.parse(await file.text());
   const arr = Array.isArray(data) ? data : data.products;
 
-  if (!Array.isArray(arr) ||
-      !confirm("Bu yedek mevcut ürün listesinin yerine yüklensin mi?")) {
+  if (!Array.isArray(arr)) {
+   alert("Geçersiz yedek dosyası.");
+   return;
+  }
+
+  if (!confirm("Bu yedek mevcut ürün listesinin yerine yüklensin mi?")) {
    return;
   }
 
@@ -393,24 +400,24 @@ async function startScan() {
     }
    },
    $("video"),
-  
-(result, error) => {
- if (result && !scanBusy) {
-  const code = result.getText();
+   (result, error) => {
+    if (result && !scanBusy) {
+     const code = result.getText();
 
-  $("scanStatus").textContent =
-   "Algılanan barkod: " + code;
+     $("scanStatus").textContent =
+      "Algılanan barkod: " + code;
 
-  if (validEAN(code)) {
-   scanBusy = true;
+     if (validEAN(code)) {
+      scanBusy = true;
 
-   $("barcode").value = code;
+      $("barcode").value = code;
 
-   stopScan();
-   show("addView");
-  }
- }
-}
+      stopScan();
+      show("addView");
+     }
+    }
+   }
+  );
 
   const video = $("video");
 
@@ -453,6 +460,7 @@ function stopScan() {
   try {
    scanControls.stop();
   } catch(e) {}
+
   scanControls = null;
  }
 
@@ -460,6 +468,7 @@ function stopScan() {
   try {
    codeReader.reset();
   } catch(e) {}
+
   codeReader = null;
  }
 
