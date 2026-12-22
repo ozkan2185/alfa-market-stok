@@ -14,7 +14,6 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.ComponentActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
@@ -22,6 +21,7 @@ import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
+import androidx.activity.ComponentActivity;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
@@ -89,8 +89,9 @@ public class ScannerActivity extends ComponentActivity {
 
         previewView = new PreviewView(this);
 
+        // Kamera görüntüsü çerçevenin tamamını doldurur.
         previewView.setScaleType(
-            PreviewView.ScaleType.FIT_CENTER
+            PreviewView.ScaleType.FILL_CENTER
         );
 
         FrameLayout.LayoutParams cameraParams =
