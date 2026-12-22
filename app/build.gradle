@@ -30,5 +30,5 @@ dependencies {
 
     // Android ekran ve pencere ayarları
     implementation 'androidx.core:core:1.15.0'
-implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.activity:activity:1.10.1'
 }
