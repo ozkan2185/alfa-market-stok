@@ -1,46 +1,48 @@
 
 package com.alfamarket.stok;
 
-import android.app.Activity;
-import android.os.Bundle;
 import android.Manifest;
-import android.content.pm.PackageManager;
+import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.ComponentActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
-import androidx.camera.core.Preview;
 import androidx.camera.core.ImageProxy;
+import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 
 import com.google.common.util.concurrent.ListenableFuture;
-import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
 import com.google.mlkit.vision.barcode.BarcodeScanning;
+import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.common.InputImage;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class ScannerActivity extends Activity {
+public class ScannerActivity extends ComponentActivity {
 
     private static final int CAMERA_REQUEST = 2001;
 
     private PreviewView previewView;
     private BarcodeScanner scanner;
     private ProcessCameraProvider cameraProvider;
-    private final AtomicBoolean scanning = new AtomicBoolean(false);
+
+    private final AtomicBoolean scanning =
+        new AtomicBoolean(false);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,8 +56,11 @@ public class ScannerActivity extends Activity {
         if (ContextCompat.checkSelfPermission(
                 this, Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED) {
+
             startCamera();
+
         } else {
+
             requestPermissions(
                 new String[]{Manifest.permission.CAMERA},
                 CAMERA_REQUEST
@@ -79,21 +84,26 @@ public class ScannerActivity extends Activity {
             new FrameLayout.LayoutParams(
                 -1, dp(65), Gravity.TOP
             );
+
         root.addView(title, titleParams);
 
         previewView = new PreviewView(this);
+
         previewView.setScaleType(
             PreviewView.ScaleType.FIT_CENTER
         );
 
         FrameLayout.LayoutParams cameraParams =
             new FrameLayout.LayoutParams(
-                dp(310), dp(180), Gravity.CENTER
+                dp(310),
+                dp(180),
+                Gravity.CENTER
             );
 
         root.addView(previewView, cameraParams);
 
-        View frame = new View(this);
+        // Tarama çerçevesi
+        android.view.View frame = new android.view.View(this);
 
         GradientDrawable border = new GradientDrawable();
         border.setColor(Color.TRANSPARENT);
@@ -104,37 +114,54 @@ public class ScannerActivity extends Activity {
 
         FrameLayout.LayoutParams frameParams =
             new FrameLayout.LayoutParams(
-                dp(310), dp(180), Gravity.CENTER
+                dp(310),
+                dp(180),
+                Gravity.CENTER
             );
 
         root.addView(frame, frameParams);
 
         TextView info = new TextView(this);
-        info.setText("Barkodu ortadaki çerçevenin içine tutun");
+
+        info.setText(
+            "Barkodu ortadaki çerçevenin içine tutun"
+        );
+
         info.setTextColor(Color.WHITE);
         info.setTextSize(14);
         info.setGravity(Gravity.CENTER);
 
         FrameLayout.LayoutParams infoParams =
             new FrameLayout.LayoutParams(
-                -1, dp(55), Gravity.CENTER_HORIZONTAL
+                -1,
+                dp(55),
+                Gravity.CENTER_HORIZONTAL | Gravity.TOP
             );
+
         infoParams.topMargin = dp(145);
+
         root.addView(info, infoParams);
 
+        // İptal düğmesi
         TextView cancel = new TextView(this);
+
         cancel.setText("İPTAL");
         cancel.setTextColor(Color.WHITE);
         cancel.setTextSize(16);
         cancel.setGravity(Gravity.CENTER);
         cancel.setBackgroundColor(0xFF333333);
+
         cancel.setOnClickListener(v -> finish());
 
         FrameLayout.LayoutParams cancelParams =
             new FrameLayout.LayoutParams(
-                dp(150), dp(48), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+                dp(150),
+                dp(48),
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
             );
+
         cancelParams.bottomMargin = dp(35);
+
         root.addView(cancel, cancelParams);
 
         setContentView(root);
@@ -156,10 +183,14 @@ public class ScannerActivity extends Activity {
             ProcessCameraProvider.getInstance(this);
 
         future.addListener(() -> {
+
             try {
+
                 cameraProvider = future.get();
 
-                Preview preview = new Preview.Builder().build();
+                Preview preview =
+                    new Preview.Builder().build();
+
                 preview.setSurfaceProvider(
                     previewView.getSurfaceProvider()
                 );
@@ -185,14 +216,20 @@ public class ScannerActivity extends Activity {
                     analysis
                 );
 
-            } catch (ExecutionException | InterruptedException e) {
+            } catch (
+                ExecutionException |
+                InterruptedException e
+            ) {
+
                 Toast.makeText(
                     this,
-                    "Kamera açılamadı.",
+                    "Kamera açılamadı: " + e.getMessage(),
                     Toast.LENGTH_LONG
                 ).show();
+
                 finish();
             }
+
         }, ContextCompat.getMainExecutor(this));
     }
 
@@ -203,7 +240,8 @@ public class ScannerActivity extends Activity {
             return;
         }
 
-        android.media.Image mediaImage = imageProxy.getImage();
+        android.media.Image mediaImage =
+            imageProxy.getImage();
 
         if (mediaImage == null) {
             imageProxy.close();
@@ -216,29 +254,42 @@ public class ScannerActivity extends Activity {
         );
 
         scanner.process(image)
+
             .addOnSuccessListener(barcodes -> {
+
                 for (Barcode barcode : barcodes) {
+
                     String value = barcode.getRawValue();
 
                     if (value != null &&
-                        (value.length() == 8 || value.length() == 13) &&
+                        (value.length() == 8 ||
+                         value.length() == 13) &&
                         scanning.compareAndSet(false, true)) {
 
                         Intent result = new Intent();
+
                         result.putExtra("barcode", value);
 
                         setResult(Activity.RESULT_OK, result);
+
                         finish();
+
                         break;
                     }
                 }
             })
-            .addOnCompleteListener(task -> imageProxy.close());
+
+            .addOnCompleteListener(task -> {
+                imageProxy.close();
+            });
     }
 
     private int dp(int value) {
-        return (int) (value *
-            getResources().getDisplayMetrics().density);
+
+        return (int) (
+            value *
+            getResources().getDisplayMetrics().density
+        );
     }
 
     @Override
@@ -247,20 +298,29 @@ public class ScannerActivity extends Activity {
         String[] permissions,
         int[] grantResults
     ) {
+
         super.onRequestPermissionsResult(
-            requestCode, permissions, grantResults
+            requestCode,
+            permissions,
+            grantResults
         );
 
         if (requestCode == CAMERA_REQUEST) {
+
             if (grantResults.length > 0 &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                grantResults[0] ==
+                PackageManager.PERMISSION_GRANTED) {
+
                 startCamera();
+
             } else {
+
                 Toast.makeText(
                     this,
                     "Kamera izni verilmedi.",
                     Toast.LENGTH_LONG
                 ).show();
+
                 finish();
             }
         }
@@ -268,6 +328,7 @@ public class ScannerActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+
         if (cameraProvider != null) {
             cameraProvider.unbindAll();
         }
