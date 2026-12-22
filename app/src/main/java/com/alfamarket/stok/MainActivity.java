@@ -16,6 +16,10 @@ import android.os.Environment;
 import android.os.Build;
 import android.content.ContentValues;
 import android.provider.MediaStore;
+import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.params.MeteringRectangle;
+import android.graphics.Rect;
 import java.io.OutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -37,11 +41,23 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
 
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void saveFile(String data, String name) {
                 runOnUiThread(() -> saveBackup(data, name));
+            }
+
+            @JavascriptInterface
+            public void cameraReady() {
+                runOnUiThread(() ->
+                    Toast.makeText(
+                        MainActivity.this,
+                        "Kamera bağlantısı hazır.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                );
             }
         }, "Android");
 
