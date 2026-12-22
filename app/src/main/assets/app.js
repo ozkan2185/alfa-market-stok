@@ -393,23 +393,24 @@ async function startScan() {
     }
    },
    $("video"),
-   (result, error) => {
-    if (result && !scanBusy) {
-     const code = result.getText();
+  
+(result, error) => {
+ if (result && !scanBusy) {
+  const code = result.getText();
 
-     if (validEAN(code)) {
-      scanBusy = true;
+  $("scanStatus").textContent =
+   "Algılanan barkod: " + code;
 
-      $("barcode").value = code;
-      $("scanStatus").textContent =
-       "Barkod okundu: " + code;
+  if (validEAN(code)) {
+   scanBusy = true;
 
-      stopScan();
-      show("addView");
-     }
-    }
-   }
-  );
+   $("barcode").value = code;
+
+   stopScan();
+   show("addView");
+  }
+ }
+}
 
   const video = $("video");
 
