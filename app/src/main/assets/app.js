@@ -376,16 +376,14 @@ async function startScan() {
    return;
   }
 
+  
   const hints = new Map();
 
-  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-   ZXing.BarcodeFormat.EAN_13,
-   ZXing.BarcodeFormat.EAN_8
-  ]);
-
   hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  hints.set(ZXing.DecodeHintType.ALSO_INVERTED, true);
 
-  codeReader = new ZXing.BrowserMultiFormatReader(hints, 150);
+  codeReader = new ZXing.BrowserMultiFormatReader(hints, 300);
+
 
   $("scanStatus").textContent =
    "Otomatik netleme hazırlanıyor...";
