@@ -123,15 +123,16 @@ public class MainActivity extends Activity {
 
             })
             .addOnCanceledListener(() -> {
+
                 if (web != null) {
                     web.post(() -> web.evaluateJavascript(
                         "if(window.onNativeBarcodeCancelled){" +
                         "window.onNativeBarcodeCancelled();}",
                         null
                     ));
-                  )
-
                 }
+
+            })
             .addOnFailureListener(error -> {
 
                 String message = error.getMessage();
@@ -157,6 +158,8 @@ public class MainActivity extends Activity {
                     Toast.LENGTH_LONG
                 ).show();
             });
+    }
+
     @Override
     public void onRequestPermissionsResult(
         int requestCode,
