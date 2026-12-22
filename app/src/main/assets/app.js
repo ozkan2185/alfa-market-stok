@@ -419,7 +419,10 @@ $("scanOpen").onclick = () => {
 $("scanStop").onclick = () => {
  show("addView");
 };
-
+// Barkodu temizle
+$("clearBarcode").onclick = () => {
+ clearBarcode();
+};
 // Android tarafından başarılı barkod sonucu gönderilir
 window.onNativeBarcodeResult = function(value) {
  if (!value) return;
