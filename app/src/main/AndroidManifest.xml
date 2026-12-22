@@ -9,6 +9,11 @@
         android:usesCleartextTraffic="true">
 
         <activity
+            android:name=".ScannerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"/>
+
+        <activity
             android:name=".MainActivity"
             android:exported="true">
 
@@ -18,6 +23,6 @@
             </intent-filter>
 
         </activity>
+
     </application>
 </manifest>
-
