@@ -432,7 +432,26 @@ async function startScan() {
     const capabilities = track.getCapabilities
      ? track.getCapabilities()
      : {};
+console.log("Kamera özellikleri:", capabilities);
 
+if (capabilities.focusMode &&
+    capabilities.focusMode.includes("continuous")) {
+
+ track.applyConstraints({
+  advanced: [{ focusMode: "continuous" }]
+ }).catch(e => console.log("Netleme hatası:", e));
+}
+
+if (capabilities.zoom) {
+ const zoomValue = Math.min(
+  capabilities.zoom.max,
+  Math.max(capabilities.zoom.min, 1)
+ );
+
+ track.applyConstraints({
+  advanced: [{ zoom: zoomValue }]
+ }).catch(e => console.log("Zoom hatası:", e));
+}
     if (capabilities.focusMode &&
         capabilities.focusMode.includes("continuous")) {
      await track.applyConstraints({
