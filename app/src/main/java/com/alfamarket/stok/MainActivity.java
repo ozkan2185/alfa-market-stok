@@ -129,18 +129,34 @@ public class MainActivity extends Activity {
                         "window.onNativeBarcodeCancelled();}",
                         null
                     ));
+                  )
+
                 }
-            })
             .addOnFailureListener(error -> {
+
+                String message = error.getMessage();
+
+                if (message != null &&
+                    message.contains("Failed to scan code")) {
+
+                    if (web != null) {
+                        web.post(() -> web.evaluateJavascript(
+                            "if(window.onNativeBarcodeCancelled){" +
+                            "window.onNativeBarcodeCancelled();}",
+                            null
+                        ));
+                    }
+
+                    return;
+                }
+
                 Toast.makeText(
                     this,
                     "Barkod okuyucu açılamadı: " +
-                    error.getMessage(),
+                    message,
                     Toast.LENGTH_LONG
                 ).show();
             });
-    }
-
     @Override
     public void onRequestPermissionsResult(
         int requestCode,
