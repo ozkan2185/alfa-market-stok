@@ -4,12 +4,11 @@ console.log("Alfa Market JavaScript başladı");
 const KEY = "alfa_market_products_v1";
 
 let products = load();
-let codeReader = null;
-let scanControls = null;
 let scanBusy = false;
 
 const $ = id => document.getElementById(id);
 
+// Ürünleri yükle
 function load() {
  try {
   return JSON.parse(localStorage.getItem(KEY) || "[]");
@@ -18,11 +17,13 @@ function load() {
  }
 }
 
+// Ürünleri kaydet
 function save() {
  localStorage.setItem(KEY, JSON.stringify(products));
  render();
 }
 
+// Para biçimi
 function money(v) {
  return (Number(v) || 0).toLocaleString("tr-TR", {
   minimumFractionDigits: 2,
@@ -30,9 +31,11 @@ function money(v) {
  }) + " TL";
 }
 
+// Ekran değiştirme
 function show(which) {
  ["productsView", "addView", "backupView", "scanView"].forEach(id => {
-  $(id).classList.toggle("hidden", id !== which);
+  const el = $(id);
+  if (el) el.classList.toggle("hidden", id !== which);
  });
 
  $("tabProducts").className =
@@ -43,10 +46,6 @@ function show(which) {
 
  $("tabBackup").className =
   which === "backupView" ? "" : "secondary";
-
- if (which !== "scanView") {
-  stopScan();
- }
 }
 
 // Android geri tuşu
@@ -54,7 +53,6 @@ function handleAndroidBack() {
  const scanView = $("scanView");
 
  if (scanView && !scanView.classList.contains("hidden")) {
-  stopScan();
   show("productsView");
   return true;
  }
@@ -62,6 +60,7 @@ function handleAndroidBack() {
  return false;
 }
 
+// Ürün listesini göster
 function render() {
  const q = $("search").value.trim().toLocaleLowerCase("tr-TR");
 
@@ -149,6 +148,7 @@ function render() {
  });
 }
 
+// Ürün sil
 function deleteProduct(id) {
  const p = products.find(x => x.id === id);
  if (!p) return;
@@ -163,6 +163,7 @@ function deleteProduct(id) {
  alert("Ürün silindi.");
 }
 
+// Stok giriş ve çıkış
 function changeStock(id, direction) {
  const p = products.find(x => x.id === id);
  if (!p) return;
@@ -191,6 +192,7 @@ function changeStock(id, direction) {
  save();
 }
 
+// Ürün formunu temizle
 function clearForm() {
  ["editId", "name", "barcode", "buy", "sell", "qty"].forEach(id => {
   $(id).value = "";
@@ -200,6 +202,7 @@ function clearForm() {
  $("formTitle").textContent = "Yeni ürün ekle";
 }
 
+// Ürün düzenle
 function editProduct(id) {
  const p = products.find(x => x.id === id);
  if (!p) return;
@@ -216,6 +219,7 @@ function editProduct(id) {
  show("addView");
 }
 
+// Ürün kaydet
 $("saveProduct").onclick = () => {
  const name = $("name").value.trim();
  const barcode = $("barcode").value.trim();
@@ -256,13 +260,16 @@ $("saveProduct").onclick = () => {
  alert("Ürün kaydedildi.");
 };
 
+// Form iptal
 $("cancelEdit").onclick = () => {
  clearForm();
  show("productsView");
 };
 
+// Arama
 $("search").addEventListener("input", render);
 
+// Sekmeler
 $("tabProducts").onclick = () => show("productsView");
 
 $("tabAdd").onclick = () => {
@@ -272,6 +279,7 @@ $("tabAdd").onclick = () => {
 
 $("tabBackup").onclick = () => show("backupView");
 
+// Yedek dışa aktar
 $("exportBtn").onclick = () => {
  const data = {
   app: "Alfa Market Stok",
@@ -306,6 +314,7 @@ $("exportBtn").onclick = () => {
  }
 };
 
+// Yedek içe aktar
 $("importBtn").onclick = () => $("fileInput").click();
 
 $("fileInput").onchange = async e => {
@@ -338,171 +347,55 @@ $("fileInput").onchange = async e => {
  e.target.value = "";
 };
 
-$("scanOpen").onclick = startScan;
+// Google barkod okuyucuyu aç
+$("scanOpen").onclick = () => {
+ scanBusy = false;
 
+ show("scanView");
+
+ $("scanStatus").textContent =
+  "Google barkod okuyucu açılıyor...";
+
+ if (window.Android && window.Android.startBarcodeScan) {
+  window.Android.startBarcodeScan();
+ } else {
+  $("scanStatus").textContent =
+   "Android barkod okuyucu bulunamadı.";
+ }
+};
+
+// Barkod ekranından vazgeç
 $("scanStop").onclick = () => {
- stopScan();
  show("addView");
 };
 
-function validEAN(code) {
- if (!/^\d+$/.test(code)) return false;
- if (code.length !== 8 && code.length !== 13) return false;
+// Android tarafından başarılı barkod sonucu gönderilir
+window.onNativeBarcodeResult = function(value) {
+ if (!value) return;
 
- let sum = 0;
-
- for (let i = code.length - 2; i >= 0; i--) {
-  const digit = Number(code[i]);
-  const position = code.length - 2 - i;
-
-  sum += digit * (position % 2 === 0 ? 3 : 1);
- }
-
- return (10 - sum % 10) % 10 ===
-  Number(code[code.length - 1]);
-}
-
-async function startScan() {
- stopScan();
  scanBusy = false;
- show("scanView");
 
- $("scanStatus").textContent = "Kamera hazırlanıyor...";
+ $("barcode").value = value;
 
- try {
-  if (!window.ZXing) {
-   $("scanStatus").textContent =
-    "ZXing kütüphanesi yüklenemedi.";
-   return;
-  }
+ $("scanStatus").textContent =
+  "Barkod okundu: " + value;
 
-  
-  const hints = new Map();
+ show("addView");
+};
 
-  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-  hints.set(ZXing.DecodeHintType.ALSO_INVERTED, true);
+// Android barkod okuyucu iptal edilirse
+window.onNativeBarcodeCancelled = function() {
+ scanBusy = false;
+ show("addView");
+};
 
-  codeReader = new ZXing.BrowserMultiFormatReader(hints, 300);
-
-
-  $("scanStatus").textContent =
-   "Otomatik netleme hazırlanıyor...";
-
-  scanControls = await codeReader.decodeFromConstraints(
-   {
-    audio: false,
-    video: {
-     facingMode: { ideal: "environment" },
-     width: { ideal: 1280 },
-     height: { ideal: 720 }
-    }
-   },
-   $("video"),
-   (result, error) => {
-    if (result && !scanBusy) {
-     const code = result.getText();
-
-     $("scanStatus").textContent =
-      "Algılanan barkod: " + code;
-
-     if (validEAN(code)) {
-      scanBusy = true;
-
-      $("barcode").value = code;
-
-      stopScan();
-      show("addView");
-     }
-    }
-   }
-  );
-
-  const video = $("video");
-
-  const tracks = video.srcObject
-   ? video.srcObject.getVideoTracks()
-   : [];
-
-  if (tracks.length) {
-   const track = tracks[0];
-
-   try {
-    const capabilities = track.getCapabilities
-     ? track.getCapabilities()
-     : {};
-console.log("Kamera özellikleri:", capabilities);
-
-if (capabilities.focusMode &&
-    capabilities.focusMode.includes("continuous")) {
-
- track.applyConstraints({
-  advanced: [{ focusMode: "continuous" }]
- }).catch(e => console.log("Netleme hatası:", e));
-}
-
-if (capabilities.zoom) {
- const zoomValue = Math.min(
-  capabilities.zoom.max,
-  Math.max(capabilities.zoom.min, 1)
- );
-
- track.applyConstraints({
-  advanced: [{ zoom: zoomValue }]
- }).catch(e => console.log("Zoom hatası:", e));
-}
-    if (capabilities.focusMode &&
-        capabilities.focusMode.includes("continuous")) {
-     await track.applyConstraints({
-      advanced: [{ focusMode: "continuous" }]
-     });
-    }
-   } catch(e) {
-    console.log("Otomatik netleme desteklenmiyor:", e);
-   }
-  }
-
-  $("scanStatus").textContent =
-   "Barkodu gösterin. Kamera otomatik netleyecektir.";
-
- } catch(e) {
-  $("scanStatus").textContent =
-   "Okuyucu hatası: " + e.message;
- }
-}
-
-function stopScan() {
- scanBusy = true;
-
- if (scanControls) {
-  try {
-   scanControls.stop();
-  } catch(e) {}
-
-  scanControls = null;
- }
-
- if (codeReader) {
-  try {
-   codeReader.reset();
-  } catch(e) {}
-
-  codeReader = null;
- }
-
- if ($("video")) {
-  const video = $("video");
-
-  if (video.srcObject) {
-   video.srcObject.getTracks().forEach(track => track.stop());
-  }
-
-  video.srcObject = null;
- }
-}
-
+// Servis çalışanı
 if ("serviceWorker" in navigator &&
     location.protocol.startsWith("http")) {
  navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
+// İlk açılış
 render();
+
+console.log("Alfa Market JavaScript hazır");
