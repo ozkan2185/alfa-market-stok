@@ -1,9 +1,10 @@
-console.log("Alfa Market JavaScript başladı");
+console.log("STOK TAKİP PROGRAMI başladı");
 
 const KEY = "alfa_market_products_v1";
 
 let products = load();
 let scanBusy = false;
+let scanPurpose = "add";
 
 const $ = id => document.getElementById(id);
 
@@ -51,7 +52,7 @@ function show(which) {
 // Android geri tuşu
 function handleAndroidBack() {
     if (!$("scanView").classList.contains("hidden")) {
-        show("addView");
+        show(scanPurpose === "find" ? "productsView" : "addView");
         return true;
     }
 
@@ -72,7 +73,9 @@ function handleAndroidBack() {
 // Ürünleri listele
 function render() {
     const search = $("search");
-    const q = search ? search.value.trim().toLocaleLowerCase("tr-TR") : "";
+    const q = search
+        ? search.value.trim().toLocaleLowerCase("tr-TR")
+        : "";
 
     const filtered = products.filter(p =>
         ((p.name || "") + " " + (p.barcode || ""))
@@ -96,14 +99,19 @@ function render() {
 
     list.innerHTML = "";
 
-    filtered.forEach(p => {
+    filtered.forEach((p, index) => {
         const el = document.createElement("div");
         el.className = "product";
+
+        // İki farklı renk
+        el.style.background = index % 2 === 0
+            ? "#eaf2fc"
+            : "#ffffff";
 
         const info = document.createElement("div");
 
         const title = document.createElement("strong");
-        title.textContent = p.name;
+        title.textContent = p.name || "İsimsiz ürün";
 
         const sub = document.createElement("small");
         sub.textContent =
@@ -117,7 +125,8 @@ function render() {
 
         const stock = document.createElement("div");
         stock.className =
-            "stock" + (Number(p.qty) <= Number(p.min) ? " low" : "");
+            "stock" +
+            (Number(p.qty) <= Number(p.min) ? " low" : "");
 
         stock.textContent = "Stok: " + p.qty;
 
@@ -163,7 +172,9 @@ function deleteProduct(id) {
     const p = products.find(x => x.id === id);
     if (!p) return;
 
-    if (!confirm('"' + p.name + '" ürününü silmek istiyor musunuz?')) {
+    if (!confirm(
+        '"' + p.name + '" ürününü silmek istiyor musunuz?'
+    )) {
         return;
     }
 
@@ -218,21 +229,67 @@ function clearBarcode() {
     $("barcode").focus();
 }
 
+// Barkoda göre ürün bul
+function findProductByBarcode(value) {
+    const barcode = String(value || "").trim();
+
+    if (!barcode) return null;
+
+    return products.find(p =>
+        String(p.barcode || "").trim() === barcode
+    ) || null;
+}
+
 // Ürün düzenle
 function editProduct(id) {
     const p = products.find(x => x.id === id);
     if (!p) return;
 
     $("editId").value = p.id;
-    $("name").value = p.name;
+    $("name").value = p.name || "";
     $("barcode").value = p.barcode || "";
-    $("buy").value = p.buy;
-    $("sell").value = p.sell;
-    $("qty").value = p.qty;
-    $("min").value = p.min;
+    $("buy").value = p.buy ?? 0;
+    $("sell").value = p.sell ?? 0;
+    $("qty").value = p.qty ?? 0;
+    $("min").value = p.min ?? 5;
 
     $("formTitle").textContent = "Ürünü düzenle";
     show("addView");
+}
+
+// Barkod sonucunu işle
+function processBarcode(value, purpose) {
+    const barcode = String(value || "").trim();
+
+    if (!barcode) return;
+
+    const existing = findProductByBarcode(barcode);
+
+    // Kayıtlı ürün bulundu
+    if (existing) {
+        editProduct(existing.id);
+        alert("Kayıtlı ürün bulundu: " + existing.name);
+        return;
+    }
+
+    // Ürün listesinde arama yapılıyorsa
+    if (purpose === "find") {
+        show("productsView");
+        alert("Bu barkodla kayıtlı ürün bulunamadı.");
+        return;
+    }
+
+    // Yeni ürün ekleme ekranına barkodu aktar
+    clearForm();
+
+    $("barcode").value = barcode;
+    $("formTitle").textContent = "Yeni ürün ekle";
+
+    show("addView");
+
+    $("name").focus();
+
+    alert("Bu barkod kayıtlı değil. Yeni ürün bilgilerini girebilirsiniz.");
 }
 
 // Ürün kaydet
@@ -247,7 +304,8 @@ $("saveProduct").onclick = () => {
     }
 
     if (barcode && products.some(p =>
-        p.barcode === barcode && p.id !== id
+        String(p.barcode || "").trim() === barcode &&
+        String(p.id) !== String(id)
     )) {
         alert("Bu barkod başka bir üründe kayıtlı.");
         return;
@@ -265,7 +323,9 @@ $("saveProduct").onclick = () => {
     };
 
     if (id) {
-        products = products.map(p => p.id === id ? item : p);
+        products = products.map(p =>
+            String(p.id) === String(id) ? item : p
+        );
     } else {
         products.push(item);
     }
@@ -277,7 +337,7 @@ $("saveProduct").onclick = () => {
     alert("Ürün kaydedildi.");
 };
 
-// Temizle: Formu sıfırla, aynı ekranda kal
+// Temizle
 $("cancelEdit").onclick = () => {
     clearForm();
     show("addView");
@@ -287,7 +347,10 @@ $("cancelEdit").onclick = () => {
 $("search").addEventListener("input", render);
 
 // Sekmeler
-$("tabProducts").onclick = () => show("productsView");
+$("tabProducts").onclick = () => {
+    show("productsView");
+    render();
+};
 
 $("tabAdd").onclick = () => {
     clearForm();
@@ -299,18 +362,22 @@ $("tabBackup").onclick = () => show("backupView");
 // Yedek dışa aktar
 $("exportBtn").onclick = () => {
     const data = {
-        app: "Alfa Market Stok",
+        app: "STOK TAKİP PROGRAMI",
         version: 1,
         createdAt: new Date().toISOString(),
         products
     };
 
     const name =
-        "alfa-market-yedek-" +
+        "stok-takip-yedek-" +
         new Date().toISOString().slice(0, 10) + ".json";
 
     if (window.Android && window.Android.saveFile) {
-        window.Android.saveFile(JSON.stringify(data, null, 2), name);
+        window.Android.saveFile(
+            JSON.stringify(data, null, 2),
+            name
+        );
+
         $("backupStatus").textContent = "Yedek kaydediliyor...";
     } else {
         const blob = new Blob(
@@ -327,7 +394,8 @@ $("exportBtn").onclick = () => {
 
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        $("backupStatus").textContent = "Yedek dosyası indirildi.";
+        $("backupStatus").textContent =
+            "Yedek dosyası indirildi.";
     }
 };
 
@@ -359,7 +427,9 @@ $("fileInput").onchange = async e => {
         );
 
         if (!valid) {
-            throw new Error("Yedek dosyasındaki ürün bilgileri hatalı.");
+            throw new Error(
+                "Yedek dosyasındaki ürün bilgileri hatalı."
+            );
         }
 
         if (!confirm(
@@ -382,7 +452,8 @@ $("fileInput").onchange = async e => {
         }
 
         $("backupStatus").textContent =
-            "Yedek başarıyla yüklendi. Ürün sayısı: " + products.length;
+            "Yedek başarıyla yüklendi. Ürün sayısı: " +
+            products.length;
 
         show("productsView");
         alert("Yedek başarıyla geri yüklendi.");
@@ -395,7 +466,8 @@ $("fileInput").onchange = async e => {
 };
 
 // Barkod okuyucuyu aç
-$("scanOpen").onclick = () => {
+function openBarcodeScanner(purpose) {
+    scanPurpose = purpose;
     scanBusy = false;
 
     show("scanView");
@@ -409,11 +481,21 @@ $("scanOpen").onclick = () => {
         $("scanStatus").textContent =
             "Android barkod okuyucu bulunamadı.";
     }
+}
+
+// Ürün ekleme ekranından barkod okut
+$("scanOpen").onclick = () => {
+    openBarcodeScanner("add");
+};
+
+// Ürün listesinden barkodla bul
+$("scanFind").onclick = () => {
+    openBarcodeScanner("find");
 };
 
 // Barkod ekranından vazgeç
 $("scanStop").onclick = () => {
-    show("addView");
+    show(scanPurpose === "find" ? "productsView" : "addView");
 };
 
 // Barkodu temizle
@@ -424,16 +506,18 @@ window.onNativeBarcodeResult = function(value) {
     if (!value) return;
 
     scanBusy = false;
-    $("barcode").value = value;
-    $("scanStatus").textContent = "Barkod okundu: " + value;
 
-    show("addView");
+    $("scanStatus").textContent =
+        "Barkod okundu: " + value;
+
+    processBarcode(value, scanPurpose);
 };
 
 // Android barkod okuyucu iptal edilirse
 window.onNativeBarcodeCancelled = function() {
     scanBusy = false;
-    show("addView");
+
+    show(scanPurpose === "find" ? "productsView" : "addView");
 };
 
 // Servis çalışanı
@@ -445,4 +529,4 @@ if ("serviceWorker" in navigator &&
 // İlk açılış
 render();
 
-console.log("Alfa Market JavaScript hazır");
+console.log("STOK TAKİP PROGRAMI hazır");
