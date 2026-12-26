@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="tr">
 <head>
@@ -33,7 +32,6 @@ position:sticky;
 top:0;
 z-index:3
 }
-header b{color:#ffad36}
 header small{display:block;opacity:.85;margin-top:4px}
 main{max-width:720px;margin:auto;padding:14px 12px 40px}
 nav{
@@ -88,10 +86,13 @@ display:flex;
 justify-content:space-between;
 gap:10px;
 align-items:center;
-padding:12px 0;
-border-bottom:1px solid var(--line)
+padding:12px 10px;
+margin:5px 0;
+border:0;
+border-radius:10px
 }
-.product:last-child{border-bottom:0}
+.product:nth-child(odd){background:#eaf2fc}
+.product:nth-child(even){background:#fff}
 .product strong{display:block}
 .product small{color:var(--muted)}
 .stock{font-weight:750;white-space:nowrap}
@@ -117,7 +118,6 @@ overflow:hidden
 font-size:20px;
 margin-bottom:12px
 }
-
 .cameraBox{
 width:100%;
 height:38vh;
@@ -205,6 +205,7 @@ min-height:350px
 <strong>STOK TAKİP PROGRAMI</strong>
 <small>Çevrimdışı ürün ve stok yönetimi</small>
 </header>
+
 <main>
 <nav>
 <button id="tabProducts">Ürünler</button>
@@ -218,9 +219,17 @@ min-height:350px
 <div><b id="productCount">0</b><span class="muted">Ürün çeşidi</span></div>
 <div><b id="lowCount">0</b><span class="muted">Azalan stok</span></div>
 </div>
+
 <label>Ürün veya barkod ara</label>
 <input id="search" placeholder="Ürün adı / barkod">
+
+<div class="actions">
+<button id="scanFind" class="orange" type="button">
+Barkodla Bul
+</button>
 </div>
+</div>
+
 <div class="panel">
 <h2>Ürün listesi</h2>
 <div id="productList" class="muted">Henüz ürün eklenmedi.</div>
@@ -231,20 +240,21 @@ min-height:350px
 <div class="panel">
 <h2 id="formTitle">Yeni ürün ekle</h2>
 <input id="editId" type="hidden">
+
 <label>Ürün adı</label>
 <input id="name" placeholder="Örn. Sırma sade soda 6'lı">
+
 <label>Barkod</label>
 <div class="grid2">
 <input id="barcode" placeholder="Barkod numarası">
-
 <button id="scanOpen" type="button" class="secondary">
- Kamerayla okut
+Kamerayla okut
 </button>
-
 <button id="clearBarcode" type="button" class="secondary">
- Barkodu temizle
+Barkodu temizle
 </button>
 </div>
+
 <div class="grid2">
 <div>
 <label>Alış fiyatı (TL)</label>
@@ -255,6 +265,7 @@ min-height:350px
 <input id="sell" type="number" min="0" step="0.01" placeholder="0">
 </div>
 </div>
+
 <div class="grid2">
 <div>
 <label>Mevcut stok</label>
@@ -265,6 +276,7 @@ min-height:350px
 <input id="min" type="number" min="0" step="1" placeholder="5" value="5">
 </div>
 </div>
+
 <div class="actions">
 <button id="saveProduct" class="orange">Ürünü kaydet</button>
 <button id="cancelEdit" class="secondary">Temizle</button>
